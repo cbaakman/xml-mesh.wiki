@@ -129,7 +129,7 @@ vec3 axis = {0.0f, 1.0f, 0.0f};
 GLfloat angle = PI; 
 boneTransformations["right-arm"].rotation = FromAxisAngle(axis, angle);
 ```
-_(Note that bone transformations are considered in mesh space.)_
+_Note that bone transformations are considered in mesh space._
 
 ### Applying to the Mesh State
 Once you have all your bone transformations ready, you can apply them on to the mesh state:
