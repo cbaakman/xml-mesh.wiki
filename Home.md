@@ -13,3 +13,72 @@ The exporter exports the following features from the mesh:
 * If materials have been assigned to faces in blender, then each material will be exported as a subset. This subset links to all the faces in the mesh.
 * If an armature has been added to the mesh as modifier, then the bones in this armature will be exported as well. (in mesh space) Vertices have to be linked to bones as vertex groups.
 * Skeletal animations with key frames are exported as well. However, only bone rotations and translations are exported. If an animation contains scale key frames, then the exporter will fail.
+
+## Installing the Exporter (Blender)
+Run blender and open a "user preferences" window. Go to Add-ons > Install Add-on from file. Then select the file and enable it. Click "Save user settings" to save.
+
+## Exporting a Mesh (Blender)
+Simply select a mesh and go to: File > export > xml mesh(.xml)
+
+## Importing a Mesh (C++)
+The Parser reads the XML Mesh from a C++ istream object:
+```
+#include <iostream>
+#include <fstream>
+
+#include "xml-mesh/mesh.h"
+
+using namespace XMLMesh;
+using namespace std;
+
+
+ifstream meshFile;
+meshFile.open("/path/to/mesh.xml");
+if (!meshFile.good())
+{
+  cerr << "Error opening mesh file" << endl;
+}
+
+MeshData meshData;
+ParseMesh(meshFile, meshData);
+
+meshFile.close();  // The parser doesn't close, you close!
+```
+
+## Rendering Mesh Data
+The import library doesn't have any functions to render mesh data, because there are so many ways to do this. It's up to the user of this library to implement rendering. The object does have a way to iterate over the data. Example:
+```
+const MeshSubset *pSubset;
+vec3 position, normal;
+vec2 texCoords;
+for (const auto &pair : pMeshState->mSubsets)
+{
+  pSubset = &(std::get<1>(pair));
+
+  for (const MeshFace *pFace : pSubset->facePs)
+  {
+    if (pFace->countCorners == 4)
+    {
+      // Treat as a quad
+    }
+    else if (pFace->countCorners == 3)
+    {
+      // Treat as a triangle
+    }
+
+    if (!pFace->smooth)
+      normal = CalculateFaceNormal(*pFace);
+
+    for (const MeshCorner &corner : pFace->IterCorners())
+    {
+      position = corner.pVertex->position;  // position of the vertex in 3D
+      texCoords = corner.texCoords;  // UV coordinates
+
+      if (pFace->smooth)
+        normal = CalculateVertexNormal(*(corner.pVertex));
+
+      // Do something with the position, normal and texCoords here ..
+    }
+  }
+}
+```
