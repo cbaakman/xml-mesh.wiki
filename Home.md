@@ -148,3 +148,5 @@ for (const auto &pair : meshState.mSubsets)
   // Do something with the subset here ..
 }
 ```
+
+_Remember not to mix up the mesh data and mesh states from different mesh files. This can lead to undefined behaviour!_
