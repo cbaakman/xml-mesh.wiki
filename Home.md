@@ -121,7 +121,7 @@ std::string animationName = "run";
 map<std::string, MeshBoneTransformation> boneTransformations;
 GetBoneTransformationsAt(meshData, animationName, msSinceStart, framesPerSecond, loop, boneTransformations);
 ```
-Bone IDs that are missing in the bone transformations map are considered to be in their rest position.
+Bone ids that are missing in the bone transformations map are considered to be in their rest position.
 
 Bone transformations don't neccesarily have to come from an animation. You can also manipulate bones from inside the application, if you know the id of the bones:
 ```
