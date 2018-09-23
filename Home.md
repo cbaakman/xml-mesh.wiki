@@ -102,6 +102,7 @@ for (const MeshFace *pFace : pSubsetHair->facePs)
 
 ## Skeletal Animation
 
+### Deriving a Mesh State
 Though the MeshData object does contain all the bones and animations, it can only be used to render still meshes. To render animated 3D objects, you need to derive a mesh state that holds the current state of the animation:
 
 ```
@@ -109,6 +110,7 @@ MeshState meshState;
 DeriveMeshState(meshData, meshState);
 ```
 
+### Transforming Bones
 To place the mesh state at a certain animation time point. You must first fill a [C++ map](http://www.cplusplus.com/reference/map/map/) with all transformations per bone:
 ```
 float framesPerSecond = 25.0f;
@@ -129,6 +131,7 @@ boneTransformations["right-arm"].rotation = FromAxisAngle(axis, angle);
 ```
 _(Note that bone transformations are considered in mesh space.)_
 
+### Applying to the Mesh State
 Once you have all your bone transformations ready, you can apply them on to the mesh state:
 ```
 ApplyBoneTransformations(meshData, boneTransformations, meshState);
