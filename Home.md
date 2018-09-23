@@ -82,7 +82,7 @@ for (const auto &pair : meshData.mSubsets)
   }
 }
 ```
-The MeshData object simply has a C++ [map](http://www.cplusplus.com/reference/map/map/) of subsets that you can iterate over.
+The MeshData object simply has a [C++ map](http://www.cplusplus.com/reference/map/map/) of subsets that you can iterate over.
 You can also handle different subsets separately, if you know their id string:
 ```
 const MeshSubset *pSubsetSkin = &(meshData.mSubsets.at("skin"));
@@ -98,4 +98,23 @@ for (const MeshFace *pFace : pSubsetHair->facePs)
 {
   // Use render function 2 ..
 }
+```
+
+## Skeletal Animation
+
+Though the MeshData object does contain all the bones and animations, it can only be used to render still meshes. To render animated 3D objects, you need to derive a mesh state that holds the current state of the animation:
+
+```
+MeshState meshState;
+DeriveMeshState(meshData, meshState);
+```
+
+To place the mesh state at a certain animation frame. You must first fill a [C++ map](http://www.cplusplus.com/reference/map/map/) with all transformations per bone:
+```
+float framesPerSecond = 25.0f;
+milliseconds msSinceStart = 1500;
+bool loop = true;
+
+map<std::string, MeshBoneTransformation> boneTransformations;
+GetBoneTransformationsAt(meshData, "run", msSinceStart, framesPerSecond, loop, boneTransformations);
 ```
