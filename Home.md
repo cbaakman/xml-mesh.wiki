@@ -6,7 +6,7 @@ The XML Mesh Repository defines a useful mesh format to use in 3D applications. 
 This wiki does not explain how to work with Blender. But good tutorials can be found at: [https://en.wikibooks.org/wiki/Blender_3D:_Noob_to_Pro](https://en.wikibooks.org/wiki/Blender_3D:_Noob_to_Pro)
 
 ## Supported Features
-When you use the exporter in Blender, only the currently selected mesh is exported. (or the currently selected armature)
+When you use the exporter in Blender, only the currently selected mesh is exported. (or the mesh tied to the currently selected armature)
 The exporter exports the following features from the mesh:
 * All vertices and faces.
 * UV texture coordinates, set using the [UV image editor](https://en.wikibooks.org/wiki/Blender_3D:_Noob_to_Pro/Image_Editor) in Blender
