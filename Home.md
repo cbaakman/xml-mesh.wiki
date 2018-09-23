@@ -51,7 +51,7 @@ The import library doesn't have any functions to render mesh data, because there
 const MeshSubset *pSubset;
 vec3 position, normal;
 vec2 texCoords;
-for (const auto &pair : pMeshState->mSubsets)
+for (const auto &pair : meshData.mSubsets)
 {
   pSubset = &(std::get<1>(pair));
 
@@ -80,5 +80,22 @@ for (const auto &pair : pMeshState->mSubsets)
       // Do something with the position, normal and texCoords here ..
     }
   }
+}
+```
+The MeshData object simply has a C++ [map](http://www.cplusplus.com/reference/map/map/) of subsets that you can iterate over.
+You can also handle different subsets separately, if you know their id string:
+```
+const MeshSubset *pSubsetSkin = &(meshData.mSubsets.at("skin"));
+
+for (const MeshFace *pFace : pSubsetKin->facePs)
+{
+  // Use render function 1 ..
+}
+
+const MeshSubset *pSubsetHair = &(meshData.mSubsets.at("hair"));
+
+for (const MeshFace *pFace : pSubsetHair->facePs)
+{
+  // Use render function 2 ..
 }
 ```
