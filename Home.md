@@ -109,12 +109,39 @@ MeshState meshState;
 DeriveMeshState(meshData, meshState);
 ```
 
-To place the mesh state at a certain animation frame. You must first fill a [C++ map](http://www.cplusplus.com/reference/map/map/) with all transformations per bone:
+To place the mesh state at a certain animation time point. You must first fill a [C++ map](http://www.cplusplus.com/reference/map/map/) with all transformations per bone:
 ```
 float framesPerSecond = 25.0f;
 milliseconds msSinceStart = 1500;
 bool loop = true;
+std::string animationName = "run";
 
 map<std::string, MeshBoneTransformation> boneTransformations;
-GetBoneTransformationsAt(meshData, "run", msSinceStart, framesPerSecond, loop, boneTransformations);
+GetBoneTransformationsAt(meshData, animationName, msSinceStart, framesPerSecond, loop, boneTransformations);
+```
+Bone IDs that are missing in the bone transformations map are considered to be in their rest position.
+
+Bone transformations don't neccesarily have to come from an animation. You can also manipulate bones from inside the application, if you know the id of the bones:
+```
+vec3 axis = {0.0f, 1.0f, 0.0f};
+GLfloat angle = PI; 
+boneTransformations["right-arm"].rotation = FromAxisAngle(axis, angle);
+```
+_(Note that bone transformations are considered in mesh space.)_
+
+Once you have all your bone transformations ready, you can apply them on to the mesh state:
+```
+ApplyBoneTransformations(meshData, boneTransformations, meshState);
+```
+
+That's it! The mesh state is now transformed. You can iterate over a transformed mesh state's subsets, just like with the mesh data object:
+
+```
+const MeshSubset *pSubset;
+for (const auto &pair : meshState.mSubsets)
+{
+  pSubset = &(std::get<1>(pair));
+
+  // Do something with the subset here ..
+}
 ```
