@@ -69,19 +69,22 @@ for (const auto &pair : meshData.mSubsets)
     if (!pFace->smooth)
       normal = CalculateFaceNormal(*pFace);
 
-    for (const MeshCorner &corner : pFace->IterCorners())
+    size_t i;
+    for (i = 0; i < pFace->countCorners; i++)
     {
-      position = corner.pVertex->position;  // position of the vertex in 3D
-      texCoords = corner.texCoords;  // UV coordinates
+      position = pFace->mCorners[i].pVertex->position;  // position of the vertex in 3D
+      texCoords = pFace->mCorners[i].texCoords;  // UV coordinates
 
       if (pFace->smooth)
-        normal = CalculateVertexNormal(*(corner.pVertex));
+        normal = CalculateVertexNormal(*(pFace->mCorners[i].pVertex));
 
       // Do something with the position, normal and texCoords here ..
     }
   }
 }
 ```
+The corners in a face are listed in the same order as in blender. So if you configure OpenGL to show only counter clockwise sides of faces, then it will look the same as in blender. Unless you iterate in opposite direction of coarse.
+
 The MeshData object simply has a [C++ map](http://www.cplusplus.com/reference/map/map/) of subsets that you can iterate over.
 You can also handle different subsets separately, if you know their id string:
 ```
@@ -89,14 +92,20 @@ const MeshSubset *pSubsetSkin = &(meshData.mSubsets.at("skin"));
 
 for (const MeshFace *pFace : pSubsetKin->facePs)
 {
-  // Use render function 1 ..
+  for (const MeshCorner &corner : pFace->IterCorners())
+  {
+    // Use render function 1 ..
+  }
 }
 
 const MeshSubset *pSubsetHair = &(meshData.mSubsets.at("hair"));
 
 for (const MeshFace *pFace : pSubsetHair->facePs)
 {
-  // Use render function 2 ..
+  for (const MeshCorner &corner : pFace->IterCorners())
+  {
+    // Use render function 2 ..
+  }
 }
 ```
 
