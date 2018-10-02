@@ -115,7 +115,7 @@ MeshState *pMeshState = DeriveMeshState(pMeshData);
 ```
 
 ### Transforming Bones
-To place the mesh state at a certain animation time point. You must first fill a [C++ map](http://www.cplusplus.com/reference/map/map/) with all transformations per bone:
+To place the mesh state at a certain animation time point. You must first fill a [C++ unordered_map](http://www.cplusplus.com/reference/unordered_map/unordered_map/) with all transformations per bone:
 ```
 float framesPerSecond = 25.0f;
 milliseconds msSinceStart = 1500;
