@@ -39,44 +39,40 @@ if (!meshFile.good())
   cerr << "Error opening mesh file" << endl;
 }
 
-MeshData meshData;
-ParseMesh(meshFile, meshData);
+MeshData *pMeshData = ParseMeshData(meshFile);
 
 meshFile.close();  // The parser doesn't close, you close!
 ```
 
 ## Rendering Mesh Data
-The import library doesn't have any functions to render mesh data, because there are so many ways to do this. It's up to the user of this library to implement rendering. The object does have a way to iterate over the data. Example:
+The import library doesn't have any functions to render mesh data, because there are so many ways to do this. It's up to the user of this library to implement rendering. The object does offer posibilities to iterate over the data. Example:
 ```
-const MeshSubset *pSubset;
 vec3 position, normal;
 vec2 texCoords;
-for (const auto &pair : meshData.mSubsets)
+for (const auto &pair : pMeshData->IterSubsets())
 {
-  pSubset = &(std::get<1>(pair));
-
-  for (const MeshFace *pFace : pSubset->facePs)
+  for (const MeshFace *pFace : pSubset->IterFaces())
   {
-    if (pFace->countCorners == 4)
+    if (pFace->CountCorners() == 4)
     {
       // Treat as a quad
     }
-    else if (pFace->countCorners == 3)
+    else if (pFace->CountCorners() == 3)
     {
       // Treat as a triangle
     }
 
     if (!pFace->smooth)
-      normal = CalculateFaceNormal(*pFace);
+      normal = CalculateFaceNormal(pFace);
 
     size_t i;
-    for (i = 0; i < pFace->countCorners; i++)
+    for (i = 0; i < pFace->CountCorners(); i++)
     {
-      position = pFace->mCorners[i].pVertex->position;  // position of the vertex in 3D
-      texCoords = pFace->mCorners[i].texCoords;  // UV coordinates
+      position = pFace->GetCorners()[i].GetVertex()->GetPosition();  // position of the vertex in 3D
+      texCoords = pFace->GetCorners()[i].GetTexCoords();  // UV coordinates
 
       if (pFace->smooth)
-        normal = CalculateVertexNormal(*(pFace->mCorners[i].pVertex));
+        normal = CalculateVertexNormal(pFace->mCorners[i].pVertex);
 
       // Do something with the position, normal and texCoords here ..
     }
@@ -85,12 +81,12 @@ for (const auto &pair : meshData.mSubsets)
 ```
 The corners in a face are listed in the same order as in blender. So if you configure OpenGL to show only counter clockwise sides of faces, then it will look the same as in blender. Unless you iterate in opposite direction of coarse.
 
-The MeshData object simply has a [C++ map](http://www.cplusplus.com/reference/map/map/) of subsets that you can iterate over.
+You can iterate over all subsets within a mesh.
 You can also handle different subsets separately, if you know their id string:
 ```
-const MeshSubset *pSubsetSkin = &(meshData.mSubsets.at("skin"));
+const MeshSubset *pSubsetSkin = pMeshData.GetSubset("skin");
 
-for (const MeshFace *pFace : pSubsetKin->facePs)
+for (const MeshFace *pFace : pSubsetSkin->Iterfaces())
 {
   for (const MeshCorner &corner : pFace->IterCorners())
   {
@@ -98,9 +94,9 @@ for (const MeshFace *pFace : pSubsetKin->facePs)
   }
 }
 
-const MeshSubset *pSubsetHair = &(meshData.mSubsets.at("hair"));
+const MeshSubset *pSubsetHair = pMeshData.GetSubset("hair");
 
-for (const MeshFace *pFace : pSubsetHair->facePs)
+for (const MeshFace *pFace : pSubsetHair->IterFaces())
 {
   for (const MeshCorner &corner : pFace->IterCorners())
   {
@@ -115,8 +111,7 @@ for (const MeshFace *pFace : pSubsetHair->facePs)
 Though the MeshData object does contain all the bones and animations, it can only be used to render still meshes. To render animated 3D objects, you need to derive a mesh state that holds the current state of the animation:
 
 ```
-MeshState meshState;
-DeriveMeshState(meshData, meshState);
+MeshState *pMeshState = DeriveMeshState(pMeshData);
 ```
 
 ### Transforming Bones
@@ -127,35 +122,42 @@ milliseconds msSinceStart = 1500;
 bool loop = true;
 std::string animationName = "run";
 
-map<std::string, MeshBoneTransformation> boneTransformations;
-GetBoneTransformationsAt(meshData, animationName, msSinceStart, framesPerSecond, loop, boneTransformations);
+unordered_map<std::string, MeshBoneTransformation> boneTransformations;
+GetBoneTransformationsAt(pMeshData, animationName, msSinceStart, framesPerSecond, loop, boneTransformations);
 ```
 Bone ids that are missing in the bone transformations map are considered to be in their rest position.
 
-Bone transformations don't neccesarily have to come from an animation. You can also manipulate bones from inside the application, if you know the id of the bones:
+Bone transformations don't necessarily have to come from an animation. You can also manipulate bones from inside the application, if you know the id of the bones:
 ```
 vec3 axis = {0.0f, 1.0f, 0.0f};
-GLfloat angle = PI; 
-boneTransformations["right-arm"].rotation = FromAxisAngle(axis, angle);
+GLfloat angle = 180.0f; 
+boneTransformations["right-arm"].rotation = angleAxis(angle, axis);
 ```
 _Note that bone transformations are considered in mesh space._
 
 ### Applying to the Mesh State
 Once you have all your bone transformations ready, you can apply them on to the mesh state:
 ```
-ApplyBoneTransformations(meshData, boneTransformations, meshState);
+ApplyBoneTransformations(pMeshData, boneTransformations, pMeshState);
 ```
 
 That's it! The mesh state is now transformed. You can iterate over a transformed mesh state's subsets, just like with the mesh data object:
 
 ```
 const MeshSubset *pSubset;
-for (const auto &pair : meshState.mSubsets)
+for (const MeshSubset *pSubset : pMeshState->IterSubsets())
 {
-  pSubset = &(std::get<1>(pair));
-
   // Do something with the subset here ..
 }
 ```
 
 _Remember not to mix up the mesh data and mesh states from different mesh files. This can lead to undefined behaviour!_
+
+## Destroying the Objects
+
+When you're done with the mesh objects, simply call the destroy functions on the pointers:
+
+```
+DestroyMeshData(pMeshData);
+DestroyMeshState(pMeshState);
+```
